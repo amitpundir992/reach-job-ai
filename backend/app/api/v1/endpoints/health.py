@@ -1,9 +1,10 @@
 """Health check endpoints."""
 
 from fastapi import APIRouter, HTTPException
+
 from app.core.config import settings
-from app.db.session import check_database_connection
 from app.core.logging import get_logger
+from app.db.session import check_database_connection
 
 logger = get_logger(__name__)
 

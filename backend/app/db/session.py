@@ -1,9 +1,11 @@
 """Database session management."""
 
 from typing import Generator
+
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import NullPool
+
 from app.core.config import settings
 from app.core.logging import get_logger
 
@@ -56,9 +58,7 @@ def get_db() -> Generator[Session, None, None]:
         RuntimeError: If database is not configured
     """
     if SessionLocal is None:
-        raise RuntimeError(
-            "Database not configured. Please set DATABASE_URL environment variable."
-        )
+        raise RuntimeError("Database not configured. Please set DATABASE_URL environment variable.")
 
     db = SessionLocal()
     try:

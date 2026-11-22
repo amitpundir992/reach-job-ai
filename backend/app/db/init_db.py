@@ -1,8 +1,8 @@
 """Database initialization utilities."""
 
+from app.core.logging import get_logger
 from app.db.base import Base
 from app.db.session import engine, init_database
-from app.core.logging import get_logger
 
 logger = get_logger(__name__)
 

@@ -1,13 +1,15 @@
 """ReachJobAI FastAPI Application."""
 
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from app.core.config import settings
-from app.core.logging import setup_logging, get_logger
-from app.db.session import init_database
+
 from app.api.v1.router import api_router
+from app.core.config import settings
+from app.core.logging import get_logger, setup_logging
+from app.db.session import init_database
 
 # Setup logging
 setup_logging()
