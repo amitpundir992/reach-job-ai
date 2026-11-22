@@ -1,0 +1,128 @@
+"""Pytest configuration and fixtures."""
+
+import pytest
+from typing import Generator
+from datetime import datetime, timezone
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.pool import StaticPool
+from sqlalchemy.types import TypeDecorator, DateTime
+from fastapi.testclient import TestClient
+
+from app.db.base import Base
+from app.db.session import get_db
+from app.main import app as fastapi_app
+from app.core.config import settings
+
+
+# Custom TypeDecorator to handle timezone-aware datetimes in SQLite
+class TZDateTime(TypeDecorator):
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is not None:
+            if value.tzinfo is not None:
+                value = value.astimezone(timezone.utc).replace(tzinfo=None)
+        return value
+
+    def process_result_value(self, value, dialect):
+        if value is not None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value
+
+
+# Monkey patch DateTime to use TZDateTime for testing
+import app.models.user
+for attr_name in dir(app.models.user):
+    attr = getattr(app.models.user, attr_name)
+    if hasattr(attr, "__tablename__"):
+        # It's a model class
+        for column in attr.__table__.columns:
+            if isinstance(column.type, DateTime):
+                column.type = TZDateTime()
+
+
+# Use in-memory SQLite database for testing
+SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
+
+# Create engine with special settings for SQLite
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
+
+# Enable foreign key constraints in SQLite
+@event.listens_for(engine, "connect")
+def set_sqlite_pragma(dbapi_conn, connection_record):
+    cursor = dbapi_conn.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
+
+
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+@pytest.fixture(scope="function")
+def db() -> Generator[Session, None, None]:
+    """
+    Create a fresh database for each test.
+    
+    Yields:
+        Database session
+    """
+    # Create all tables
+    Base.metadata.create_all(bind=engine)
+    
+    db = TestingSessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+        # Drop all tables after test
+        Base.metadata.drop_all(bind=engine)
+
+
+@pytest.fixture(scope="function")
+def client(db: Session) -> Generator[TestClient, None, None]:
+    """
+    Create a test client with database override.
+    
+    Args:
+        db: Database session
+        
+    Yields:
+        Test client
+    """
+    def override_get_db():
+        try:
+            yield db
+        finally:
+            pass
+    
+    fastapi_app.dependency_overrides[get_db] = override_get_db
+    
+    with TestClient(fastapi_app) as test_client:
+        yield test_client
+    
+    fastapi_app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def test_user_data():
+    """Test user registration data."""
+    return {
+        "email": "test@example.com",
+        "full_name": "Test User",
+        "password": "TestPass123!@#"
+    }
+
+
+@pytest.fixture
+def test_user_login_data():
+    """Test user login data."""
+    return {
+        "email": "test@example.com",
+        "password": "TestPass123!@#"
+    }
