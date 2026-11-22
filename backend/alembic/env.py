@@ -13,7 +13,7 @@ from app.core.config import settings
 from app.db.base import Base
 
 # Import all models here for autogenerate
-# from app.models.user import User
+from app.models.user import User, RefreshToken, UserSettings  # noqa: F401
 
 # this is the Alembic Config object
 config = context.config
