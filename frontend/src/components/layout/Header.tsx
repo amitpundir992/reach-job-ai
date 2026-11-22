@@ -1,7 +1,24 @@
-import { Bell, Search } from 'lucide-react';
+import { Bell, Search, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '@/components/ui/Button';
 
 export function Header() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
+
+  const initials = user?.full_name
+    ?.split(' ')
+    .map((n) => n[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2) || 'U';
+
   return (
     <header className="flex h-16 items-center justify-between border-b bg-card px-6">
       {/* Search */}
@@ -27,12 +44,21 @@ export function Header() {
 
         <div className="flex items-center gap-3">
           <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-            <span className="text-sm font-medium text-primary">U</span>
+            <span className="text-sm font-medium text-primary">{initials}</span>
           </div>
           <div className="text-sm">
-            <p className="font-medium">User</p>
-            <p className="text-xs text-muted-foreground">user@example.com</p>
+            <p className="font-medium">{user?.full_name || 'User'}</p>
+            <p className="text-xs text-muted-foreground">{user?.email || 'user@example.com'}</p>
           </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleLogout}
+            className="ml-2"
+            title="Logout"
+          >
+            <LogOut size={18} />
+          </Button>
         </div>
       </div>
     </header>
