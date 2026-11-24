@@ -126,3 +126,69 @@ def test_user_login_data():
         "email": "test@example.com",
         "password": "TestPass123!@#"
     }
+
+
+@pytest.fixture
+def test_user(client: TestClient, test_user_data):
+    """Create and return a test user."""
+    from app.models.user import User
+    from app.core.security import get_password_hash
+    from app.db.session import get_db
+    
+    # Get DB from client
+    db = next(fastapi_app.dependency_overrides[get_db]())
+    
+    # Create user directly in database
+    user = User(
+        email=test_user_data["email"],
+        full_name=test_user_data["full_name"],
+        hashed_password=get_password_hash(test_user_data["password"]),
+        is_active=True,
+        is_verified=True,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    
+    return user
+
+
+@pytest.fixture
+def test_user_2(client: TestClient):
+    """Create and return a second test user."""
+    from app.models.user import User
+    from app.core.security import get_password_hash
+    from app.db.session import get_db
+    
+    # Get DB from client
+    db = next(fastapi_app.dependency_overrides[get_db]())
+    
+    # Create user directly in database
+    user = User(
+        email="test2@example.com",
+        full_name="Test User 2",
+        hashed_password=get_password_hash("TestPass123!@#"),
+        is_active=True,
+        is_verified=True,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    
+    return user
+
+
+@pytest.fixture
+def auth_headers(client: TestClient, test_user_data, test_user_login_data):
+    """Get authentication headers for test user."""
+    # Register user
+    client.post("/api/v1/auth/register", json=test_user_data)
+    
+    # Login using JSON (not form data)
+    response = client.post("/api/v1/auth/login", json=test_user_login_data)
+    
+    if response.status_code != 200:
+        raise Exception(f"Login failed: {response.status_code} - {response.text}")
+    
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
