@@ -7,6 +7,7 @@ import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { CompaniesPage } from './features/companies/CompaniesPage';
+import { DiscoveryPage } from './features/discovery/DiscoveryPage';
 import { LeadsPage } from './features/leads/LeadsPage';
 import { CampaignsPage } from './features/campaigns/CampaignsPage';
 import { AnalyticsPage } from './features/analytics/AnalyticsPage';
@@ -42,6 +43,7 @@ function App() {
             >
               <Route index element={<Navigate to="/dashboard" replace />} />
               <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="discovery" element={<DiscoveryPage />} />
               <Route path="companies" element={<CompaniesPage />} />
               <Route path="leads" element={<LeadsPage />} />
               <Route path="campaigns" element={<CampaignsPage />} />
