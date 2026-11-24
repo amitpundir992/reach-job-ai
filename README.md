@@ -197,6 +197,28 @@ npm run lint
 
 ## API Endpoints
 
+### Authentication
+
+- `POST /api/v1/auth/register` - Register new user
+- `POST /api/v1/auth/login` - Login and receive tokens
+- `POST /api/v1/auth/refresh` - Refresh access token
+- `POST /api/v1/auth/logout` - Logout and revoke refresh token
+- `GET /api/v1/auth/me` - Get current user (requires authentication)
+
+### Company Discovery (Phase 2)
+
+- `POST /api/v1/discovery/search` - Execute discovery search
+- `GET /api/v1/discovery/runs` - List discovery runs with pagination
+- `GET /api/v1/discovery/runs/{run_id}` - Get specific discovery run
+
+### Companies (Phase 2)
+
+- `GET /api/v1/companies` - List companies with search and filters
+- `GET /api/v1/companies/{company_id}` - Get company details with sources
+- `POST /api/v1/companies` - Create company manually
+- `PATCH /api/v1/companies/{company_id}` - Update company
+- `DELETE /api/v1/companies/{company_id}` - Delete company
+
 ### Health
 
 - `GET /api/v1/health` - Application health status
@@ -213,14 +235,16 @@ npm run lint
 | DEBUG | Debug mode | Yes |
 | API_V1_PREFIX | API version prefix | Yes |
 | DATABASE_URL | PostgreSQL connection string | Yes |
-| JWT_SECRET_KEY | Secret key for JWT tokens | Yes |
+| JWT_SECRET_KEY | Secret key for JWT tokens (use `openssl rand -hex 32` in production) | Yes |
 | JWT_ALGORITHM | JWT algorithm (HS256) | Yes |
-| ACCESS_TOKEN_EXPIRE_MINUTES | Token expiration time | Yes |
+| ACCESS_TOKEN_EXPIRE_MINUTES | Access token expiration time (default: 30) | Yes |
+| REFRESH_TOKEN_EXPIRE_DAYS | Refresh token expiration time (default: 7) | Yes |
+| GITHUB_API_TOKEN | GitHub API token for discovery (highly recommended) | No* |
 | GEMINI_API_KEY | Google Gemini API key | No* |
 | FRONTEND_URL | Frontend application URL | Yes |
 | BACKEND_CORS_ORIGINS | Allowed CORS origins (JSON array) | Yes |
 
-\* Required for AI features but not for initial startup
+\* Required for specific features (GitHub discovery, AI features) but not for authentication
 
 ### Frontend
 
@@ -231,15 +255,17 @@ npm run lint
 ## Security Notes
 
 - Never commit `.env` files to version control
-- Use strong, randomly generated JWT secret keys
-- Configure CORS origins appropriately for production
+- Use strong, randomly generated JWT secret keys in production (`openssl rand -hex 32`)
+- Configure CORS origins appropriately for production (avoid wildcards)
 - Use environment-specific configuration files
 - Store API keys securely
+- Passwords are hashed using Argon2id (industry-leading algorithm)
+- Refresh tokens are rotated on each use to prevent reuse attacks
+- All datetime fields are timezone-aware (UTC)
 
 ## What's Implemented
 
-This foundation phase includes:
-
+### Phase 0: Project Foundation
 - ✅ FastAPI application structure
 - ✅ Pydantic Settings configuration management
 - ✅ SQLAlchemy 2.0 + PostgreSQL setup
@@ -247,6 +273,34 @@ This foundation phase includes:
 - ✅ CORS configuration
 - ✅ Health check endpoints
 - ✅ JWT security utilities
+
+### Phase 1: User Authentication
+- ✅ **User authentication and registration**
+- ✅ **Argon2id password hashing**
+- ✅ **JWT access tokens with expiration**
+- ✅ **Refresh token rotation and revocation**
+- ✅ **Protected API endpoints**
+- ✅ **Authentication context and protected routes**
+- ✅ **Login and registration pages**
+- ✅ **Comprehensive test suite (59 passing tests)**
+
+### Phase 2: Company Discovery Engine ✨ NEW
+- ✅ **Company database models with user isolation**
+- ✅ **GitHub provider integration** (organizations and repositories)
+- ✅ **Hacker News provider integration** (Show HN, startup posts)
+- ✅ **Company deduplication by domain and external ID**
+- ✅ **Source attribution tracking** (confidence scores, metadata)
+- ✅ **Discovery run management** (status tracking, error handling)
+- ✅ **Company CRUD API endpoints** (search, pagination, filters)
+- ✅ **Discovery search API endpoints** (async execution, run history)
+- ✅ **Company normalization utilities** (names, domains)
+- ✅ **Discovery Page UI** (provider selection, filters, keyword search)
+- ✅ **Companies Page UI** (table view, detail modal, manual entry)
+- ✅ **Company deduplication tests**
+- ✅ **Provider integration tests**
+- ✅ **API endpoint tests with authentication**
+
+### Frontend
 - ✅ React + TypeScript frontend
 - ✅ Vite build system
 - ✅ Tailwind CSS styling
@@ -259,19 +313,19 @@ This foundation phase includes:
 ## What's NOT Implemented Yet
 
 The following features are planned for future phases:
-
-- ❌ User authentication and registration
-- ❌ Company discovery integration
-- ❌ Lead research functionality
+- ❌ Additional discovery providers (Job feeds, website scraping)
+- ❌ Background task queues for discovery
+- ❌ Contact discovery (founders, recruiters)
+- ❌ Email discovery integration
+- ❌ AI-powered company analysis (Gemini integration prepared)
 - ❌ AI-powered email generation
 - ❌ Gmail OAuth integration
 - ❌ Email scheduling and sending
 - ❌ Campaign management
+- ❌ Follow-up automation
 - ❌ Analytics and reporting
 - ❌ LinkedIn OAuth integration
 - ❌ Redis caching
-- ❌ Celery background tasks
-- ❌ Comprehensive test coverage
 
 ## Contributing
 
