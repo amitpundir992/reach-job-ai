@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     # AI Integration
     GEMINI_API_KEY: str | None = Field(default=None)
 
+    # Discovery Integration
+    GITHUB_API_TOKEN: str | None = Field(default=None)
+
     # CORS
     FRONTEND_URL: str = Field(default="http://localhost:5173")
     BACKEND_CORS_ORIGINS: List[str] = Field(default_factory=lambda: ["http://localhost:5173"])
