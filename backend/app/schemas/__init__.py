@@ -10,6 +10,19 @@ from app.schemas.user import (
     UserSettingsResponse,
     UserSettingsUpdate,
 )
+from app.schemas.company import (
+    CompanyBase,
+    CompanyCreate,
+    CompanyUpdate,
+    CompanyResponse,
+    CompanyDetailResponse,
+    CompanyListResponse,
+    CompanySourceResponse,
+    DiscoverySearchRequest,
+    DiscoveryRunResponse,
+    DiscoveryRunListResponse,
+    DiscoveryRunItemResponse,
+)
 
 __all__ = [
     "UserCreate",
@@ -20,4 +33,15 @@ __all__ = [
     "UserSettingsCreate",
     "UserSettingsUpdate",
     "UserSettingsResponse",
+    "CompanyBase",
+    "CompanyCreate",
+    "CompanyUpdate",
+    "CompanyResponse",
+    "CompanyDetailResponse",
+    "CompanyListResponse",
+    "CompanySourceResponse",
+    "DiscoverySearchRequest",
+    "DiscoveryRunResponse",
+    "DiscoveryRunListResponse",
+    "DiscoveryRunItemResponse",
 ]
