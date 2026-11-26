@@ -192,3 +192,26 @@ def auth_headers(client: TestClient, test_user_data, test_user_login_data):
     
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def test_company(db: Session, test_user):
+    """Create and return a test company."""
+    from app.models.company import Company
+    from app.utils.normalization import normalize_company_name, normalize_domain
+    
+    company = Company(
+        user_id=test_user.id,
+        name="Test Company Inc.",
+        normalized_name=normalize_company_name("Test Company Inc."),
+        website="https://testcompany.com",
+        normalized_domain=normalize_domain("https://testcompany.com"),
+        description="A test company",
+        industry="Technology",
+        is_active=True,
+    )
+    db.add(company)
+    db.commit()
+    db.refresh(company)
+    
+    return company
