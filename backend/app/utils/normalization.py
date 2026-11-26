@@ -109,3 +109,53 @@ def extract_domain_from_url(url: str) -> Optional[str]:
 
     except Exception:
         return None
+
+
+def normalize_person_name(name: str) -> str:
+    """
+    Normalize person name for comparison.
+
+    Args:
+        name: Person's full name
+
+    Returns:
+        Normalized name
+    """
+    if not name:
+        return ""
+
+    # Convert to lowercase and strip
+    normalized = name.lower().strip()
+
+    # Remove titles
+    titles = [
+        r"^mr\.?\s+",
+        r"^mrs\.?\s+",
+        r"^ms\.?\s+",
+        r"^dr\.?\s+",
+        r"^prof\.?\s+",
+        r"^professor\s+",
+    ]
+    for title in titles:
+        normalized = re.sub(title, "", normalized, flags=re.IGNORECASE)
+
+    # Remove suffixes
+    suffixes = [
+        r"\s+jr\.?$",
+        r"\s+sr\.?$",
+        r"\s+ii$",
+        r"\s+iii$",
+        r"\s+iv$",
+        r"\s+phd\.?$",
+        r"\s+md\.?$",
+    ]
+    for suffix in suffixes:
+        normalized = re.sub(suffix, "", normalized, flags=re.IGNORECASE)
+
+    # Remove special characters except spaces and hyphens
+    normalized = re.sub(r"[^\w\s\-]", "", normalized)
+
+    # Collapse multiple spaces
+    normalized = re.sub(r"\s+", " ", normalized)
+
+    return normalized.strip()
