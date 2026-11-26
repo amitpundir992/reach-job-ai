@@ -2,6 +2,7 @@
 
 from app.models.user import RefreshToken, User, UserSettings
 from app.models.company import Company, CompanySource, DiscoveryRun, DiscoveryRunItem
+from app.models.contact import Contact, ContactSource, CompanyContact, ContactResearchRun
 
 __all__ = [
     "User",
@@ -11,4 +12,8 @@ __all__ = [
     "CompanySource",
     "DiscoveryRun",
     "DiscoveryRunItem",
+    "Contact",
+    "ContactSource",
+    "CompanyContact",
+    "ContactResearchRun",
 ]
