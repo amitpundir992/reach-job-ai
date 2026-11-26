@@ -1,6 +1,7 @@
 """Company endpoints."""
 
 import math
+import uuid
 from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -17,7 +18,9 @@ from app.schemas.company import (
     CompanyResponse,
     CompanyUpdate,
 )
+from app.schemas.contact import CompanyContactListOut, CompanyContactOut
 from app.services.discovery_service import CompanyService
+from app.services.contact_service import ContactManagementService
 
 logger = get_logger(__name__)
 router = APIRouter()
@@ -261,4 +264,75 @@ def delete_company(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to delete company",
+        )
+
+
+@router.get("/{company_id}/contacts", response_model=CompanyContactListOut)
+def list_company_contacts(
+    company_id: str,
+    current_user: Annotated[User, Depends(get_current_active_user)],
+    db: Annotated[Session, Depends(get_db)],
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=100),
+    min_relevance: Optional[float] = Query(None, ge=0.0, le=1.0),
+    verification_status: Optional[str] = Query(None),
+):
+    """
+    List contacts for a specific company.
+
+    Args:
+        company_id: Company ID
+        current_user: Current authenticated user
+        db: Database session
+        page: Page number
+        page_size: Items per page
+        min_relevance: Minimum relevance score filter
+        verification_status: Filter by verification status
+
+    Returns:
+        Paginated list of company contacts
+    """
+    try:
+        company_uuid = uuid.UUID(company_id)
+        
+        # Verify company exists and belongs to user
+        company_service = CompanyService(db)
+        company = company_service.get_company(company_uuid, current_user.id)
+        
+        if not company:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Company not found",
+            )
+        
+        # Get contacts
+        contact_service = ContactManagementService(db)
+        contacts, total = contact_service.list_company_contacts(
+            company_id=company_uuid,
+            user_id=current_user.id,
+            page=page,
+            page_size=page_size,
+            min_relevance=min_relevance,
+            verification_status=verification_status,
+        )
+        
+        return CompanyContactListOut(
+            contacts=[CompanyContactOut.model_validate(c) for c in contacts],
+            total=total,
+            page=page,
+            page_size=page_size,
+        )
+
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid company ID format",
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"List company contacts error: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to list company contacts",
         )
