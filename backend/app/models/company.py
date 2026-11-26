@@ -54,6 +54,9 @@ class Company(Base):
     discovery_items: Mapped[list["DiscoveryRunItem"]] = relationship(
         "DiscoveryRunItem", back_populates="company"
     )
+    contacts: Mapped[list["CompanyContact"]] = relationship(
+        "CompanyContact", back_populates="company", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return f"<Company(id={self.id}, name={self.name})>"
