@@ -6,6 +6,7 @@ import {
   Mail,
   Settings,
   TrendingUp,
+  UserCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -18,6 +19,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { to: '/', icon: <LayoutDashboard size={20} />, label: 'Dashboard' },
   { to: '/companies', icon: <Building2 size={20} />, label: 'Companies' },
+  { to: '/contacts', icon: <UserCircle size={20} />, label: 'Contacts' },
   { to: '/leads', icon: <Users size={20} />, label: 'Leads' },
   { to: '/campaigns', icon: <Mail size={20} />, label: 'Campaigns' },
   { to: '/analytics', icon: <TrendingUp size={20} />, label: 'Analytics' },
