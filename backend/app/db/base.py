@@ -12,3 +12,5 @@ class Base(DeclarativeBase):
 # Import all models here for Alembic auto-generation
 from app.models.user import RefreshToken, User, UserSettings  # noqa: F401, E402
 from app.models.company import Company, CompanySource, DiscoveryRun, DiscoveryRunItem  # noqa: F401, E402
+from app.models.contact import CompanyContact, Contact, ContactResearchRun, ContactSource  # noqa: F401, E402
+from app.models.email import EmailAddress, EmailSource  # noqa: F401, E402

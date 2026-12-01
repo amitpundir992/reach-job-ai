@@ -42,6 +42,9 @@ class Contact(Base):
     company_relationships: Mapped[list["CompanyContact"]] = relationship(
         "CompanyContact", back_populates="contact", cascade="all, delete-orphan"
     )
+    email_addresses: Mapped[list["EmailAddress"]] = relationship(
+        "EmailAddress", back_populates="contact", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return f"<Contact(id={self.id}, name={self.full_name})>"
