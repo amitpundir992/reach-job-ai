@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import auth, companies, contact_research, contacts, discovery, health
+from app.api.v1.endpoints import auth, companies, contact_research, contacts, discovery, emails, health
 
 api_router = APIRouter()
 
@@ -13,3 +13,4 @@ api_router.include_router(discovery.router, prefix="/discovery", tags=["discover
 api_router.include_router(companies.router, prefix="/companies", tags=["companies"])
 api_router.include_router(contacts.router, prefix="/contacts", tags=["contacts"])
 api_router.include_router(contact_research.router, prefix="/contact-research", tags=["contact-research"])
+api_router.include_router(emails.router, prefix="/emails", tags=["emails"])
