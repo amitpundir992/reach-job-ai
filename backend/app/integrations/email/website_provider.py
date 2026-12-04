@@ -1,6 +1,8 @@
 """Company website email discovery provider."""
 
+import ipaddress
 import re
+import socket
 from typing import Any, Dict, List
 from urllib.parse import urljoin, urlparse
 
@@ -18,6 +20,97 @@ from app.integrations.email.base import (
 logger = get_logger(__name__)
 
 
+# SSRF Protection - Blocked IP ranges
+BLOCKED_IP_RANGES = [
+    # Loopback
+    ipaddress.IPv4Network("127.0.0.0/8"),
+    ipaddress.IPv6Network("::1/128"),
+    # Private IPv4
+    ipaddress.IPv4Network("10.0.0.0/8"),
+    ipaddress.IPv4Network("172.16.0.0/12"),
+    ipaddress.IPv4Network("192.168.0.0/16"),
+    # Link-local
+    ipaddress.IPv4Network("169.254.0.0/16"),
+    ipaddress.IPv6Network("fe80::/10"),
+    # Private IPv6
+    ipaddress.IPv6Network("fc00::/7"),
+    # Multicast
+    ipaddress.IPv4Network("224.0.0.0/4"),
+    ipaddress.IPv6Network("ff00::/8"),
+    # Cloud metadata endpoints
+    ipaddress.IPv4Network("169.254.169.254/32"),  # AWS, GCP, Azure metadata
+]
+
+# Blocked hostnames
+BLOCKED_HOSTNAMES = [
+    "localhost",
+    "metadata.google.internal",
+    "169.254.169.254",
+]
+
+
+def is_ip_blocked(ip_str: str) -> bool:
+    """
+    Check if an IP address is in a blocked range.
+    
+    Args:
+        ip_str: IP address string
+        
+    Returns:
+        True if blocked, False otherwise
+    """
+    try:
+        ip = ipaddress.ip_address(ip_str)
+        for blocked_range in BLOCKED_IP_RANGES:
+            if ip in blocked_range:
+                return True
+        return False
+    except ValueError:
+        # Invalid IP format
+        return True
+
+
+def validate_url_safety(url: str) -> tuple[bool, str]:
+    """
+    Validate that a URL is safe to request (SSRF protection).
+    
+    Args:
+        url: URL to validate
+        
+    Returns:
+        Tuple of (is_safe, error_message)
+    """
+    try:
+        parsed = urlparse(url)
+        
+        # Only allow HTTP and HTTPS
+        if parsed.scheme not in ["http", "https"]:
+            return False, f"Unsupported URL scheme: {parsed.scheme}"
+        
+        hostname = parsed.hostname
+        if not hostname:
+            return False, "No hostname in URL"
+        
+        # Check blocked hostnames
+        if hostname.lower() in BLOCKED_HOSTNAMES:
+            return False, f"Blocked hostname: {hostname}"
+        
+        # Resolve hostname to IP and check
+        try:
+            ip_addresses = socket.getaddrinfo(hostname, None, socket.AF_UNSPEC, socket.SOCK_STREAM)
+            for addr_info in ip_addresses:
+                ip_str = addr_info[4][0]
+                if is_ip_blocked(ip_str):
+                    return False, f"Blocked IP address: {ip_str} for {hostname}"
+        except socket.gaierror:
+            return False, f"Cannot resolve hostname: {hostname}"
+        
+        return True, ""
+        
+    except Exception as e:
+        return False, f"URL validation error: {str(e)}"
+
+
 class WebsiteEmailProvider(EmailDiscoveryProviderBase):
     """Provider for discovering emails from company websites."""
 
@@ -25,6 +118,10 @@ class WebsiteEmailProvider(EmailDiscoveryProviderBase):
         super().__init__()
         self.timeout = 10.0
         self.max_pages = 5
+        self.max_response_size = 5 * 1024 * 1024  # 5MB
+        self.max_redirects = 3
+        self.requests_per_domain = {}  # Track request counts per domain
+        self.max_requests_per_domain = 10
         
         # Pages to check for contact information
         self.contact_pages = [
@@ -54,12 +151,23 @@ class WebsiteEmailProvider(EmailDiscoveryProviderBase):
             logger.info("No company website provided for email discovery")
             return []
 
+        # Validate URL safety (SSRF protection)
+        is_safe, error_msg = validate_url_safety(params.company_website)
+        if not is_safe:
+            logger.warning(f"Blocked unsafe URL: {params.company_website} - {error_msg}")
+            raise ProviderError(f"URL validation failed: {error_msg}")
+
         discovered_emails = []
         visited_urls = set()
+        
+        # Track domain request count
+        domain = urlparse(params.company_website).hostname
+        if domain not in self.requests_per_domain:
+            self.requests_per_domain[domain] = 0
 
         async with httpx.AsyncClient(
             timeout=self.timeout,
-            follow_redirects=True,
+            follow_redirects=False,  # Manual redirect handling for security
             headers={
                 "User-Agent": "ReachJobAI Bot (Contact Discovery)",
             },
@@ -74,6 +182,11 @@ class WebsiteEmailProvider(EmailDiscoveryProviderBase):
             base_url = params.company_website.rstrip("/")
             for page_path in self.contact_pages:
                 if len(discovered_emails) >= params.max_emails:
+                    break
+                
+                # Check domain request limit
+                if self.requests_per_domain.get(domain, 0) >= self.max_requests_per_domain:
+                    logger.warning(f"Reached request limit for domain: {domain}")
                     break
 
                 page_url = urljoin(base_url, page_path)
@@ -115,11 +228,54 @@ class WebsiteEmailProvider(EmailDiscoveryProviderBase):
         if url in visited_urls:
             return []
 
+        # Validate URL before each request (including after redirects)
+        is_safe, error_msg = validate_url_safety(url)
+        if not is_safe:
+            logger.warning(f"Skipping unsafe URL: {url} - {error_msg}")
+            return []
+
         visited_urls.add(url)
+        
+        # Track domain requests
+        domain = urlparse(url).hostname
+        self.requests_per_domain[domain] = self.requests_per_domain.get(domain, 0) + 1
 
         try:
-            response = await client.get(url)
-            response.raise_for_status()
+            # Manual redirect handling for security
+            redirects_followed = 0
+            current_url = url
+            
+            while redirects_followed < self.max_redirects:
+                response = await client.get(current_url)
+                
+                # Handle redirects manually
+                if response.status_code in (301, 302, 303, 307, 308):
+                    redirect_url = response.headers.get("location")
+                    if not redirect_url:
+                        break
+                    
+                    # Resolve relative redirects
+                    redirect_url = urljoin(current_url, redirect_url)
+                    
+                    # Validate redirect target
+                    is_safe, error_msg = validate_url_safety(redirect_url)
+                    if not is_safe:
+                        logger.warning(f"Blocked redirect to unsafe URL: {redirect_url} - {error_msg}")
+                        return []
+                    
+                    current_url = redirect_url
+                    redirects_followed += 1
+                    continue
+                
+                # Success - process response
+                response.raise_for_status()
+                break
+            
+            # Check response size
+            content_length = response.headers.get("content-length")
+            if content_length and int(content_length) > self.max_response_size:
+                logger.warning(f"Response too large: {content_length} bytes from {url}")
+                return []
 
             # Only process HTML content
             content_type = response.headers.get("content-type", "").lower()
@@ -127,6 +283,12 @@ class WebsiteEmailProvider(EmailDiscoveryProviderBase):
                 return []
 
             html_content = response.text
+            
+            # Double-check actual content size
+            if len(html_content) > self.max_response_size:
+                logger.warning(f"Response content too large: {len(html_content)} bytes from {url}")
+                return []
+            
             soup = BeautifulSoup(html_content, "html.parser")
 
             # Extract emails
