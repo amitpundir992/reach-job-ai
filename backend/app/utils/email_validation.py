@@ -188,11 +188,11 @@ def classify_email_type(email: str, domain: str) -> str:
     
     # If it looks like a person's name (contains letters, possibly dots/dashes)
     # and not from a personal provider, consider it business
-    if re.match(r'^[a-z]+[a-z.-]*[a-z]+$', local_part) and '.' in local_part:
+    if re.match(r'^[a-z]+[a-z.-]*[a-z]+$', local_part) and ('.' in local_part or '-' in local_part):
         return 'business'
     
     # First.Last pattern suggests business
-    if re.match(r'^[a-z]+\.[a-z]+$', local_part):
+    if re.match(r'^[a-z]+[\.-][a-z]+$', local_part):
         return 'business'
     
     return 'unknown'
