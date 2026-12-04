@@ -239,7 +239,8 @@ class TestProtectedEndpoint:
         """Test getting current user without token."""
         response = client.get("/api/v1/auth/me")
         
-        assert response.status_code == 401
+        # FastAPI returns 403 when no credentials are provided
+        assert response.status_code == 403
 
     def test_get_current_user_invalid_token(self, client: TestClient):
         """Test getting current user with invalid token."""

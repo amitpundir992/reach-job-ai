@@ -157,7 +157,8 @@ class TestCompanyAPI:
     def test_list_companies_requires_auth(self, client: TestClient):
         """Test that listing companies requires authentication."""
         response = client.get("/api/v1/companies")
-        assert response.status_code == 401
+        # FastAPI returns 403 when no credentials are provided
+        assert response.status_code == 403
 
     def test_create_company(self, client: TestClient, auth_headers):
         """Test creating a company via API."""
@@ -255,7 +256,8 @@ class TestDiscoveryAPI:
     def test_list_discovery_runs_requires_auth(self, client: TestClient):
         """Test that listing discovery runs requires authentication."""
         response = client.get("/api/v1/discovery/runs")
-        assert response.status_code == 401
+        # FastAPI returns 403 when no credentials are provided
+        assert response.status_code == 403
 
     def test_list_discovery_runs_empty(self, client: TestClient, auth_headers):
         """Test listing discovery runs when empty."""

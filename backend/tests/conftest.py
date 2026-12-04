@@ -179,12 +179,9 @@ def test_user_2(client: TestClient):
 
 
 @pytest.fixture
-def auth_headers(client: TestClient, test_user_data, test_user_login_data):
+def auth_headers(client: TestClient, test_user, test_user_login_data):
     """Get authentication headers for test user."""
-    # Register user
-    client.post("/api/v1/auth/register", json=test_user_data)
-    
-    # Login using JSON (not form data)
+    # test_user is already created, just login
     response = client.post("/api/v1/auth/login", json=test_user_login_data)
     
     if response.status_code != 200:

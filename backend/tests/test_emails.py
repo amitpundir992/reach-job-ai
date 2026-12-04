@@ -93,7 +93,7 @@ class TestEmailDomainValidation:
         
         is_valid, error = validate_domain_exists("example.com", timeout=1.0)
         assert not is_valid
-        assert "timeout" in error.lower()
+        assert "timed out" in error.lower()
 
 
 class TestMXRecords:
@@ -120,7 +120,7 @@ class TestMXRecords:
         
         has_mx, error, mx_hosts = check_mx_records("example.com")
         assert not has_mx
-        assert "no MX records" in error.lower()
+        assert "no mx record" in error.lower()
         assert mx_hosts is None
 
 
