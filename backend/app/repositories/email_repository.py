@@ -55,7 +55,7 @@ class EmailRepository:
             .where(and_(EmailAddress.id == email_id, EmailAddress.user_id == user_id))
             .options(joinedload(EmailAddress.sources))
         )
-        return self.db.execute(stmt).scalar_one_or_none()
+        return self.db.execute(stmt).unique().scalar_one_or_none()
 
     def get_by_id_with_relations(
         self, email_id: uuid.UUID, user_id: uuid.UUID
@@ -70,7 +70,7 @@ class EmailRepository:
                 joinedload(EmailAddress.company),
             )
         )
-        return self.db.execute(stmt).scalar_one_or_none()
+        return self.db.execute(stmt).unique().scalar_one_or_none()
 
     def find_by_email(
         self, email: str, user_id: uuid.UUID
@@ -100,7 +100,7 @@ class EmailRepository:
             .options(joinedload(EmailAddress.sources))
             .order_by(EmailAddress.is_primary.desc(), EmailAddress.confidence_score.desc())
         )
-        return list(self.db.execute(stmt).scalars().all())
+        return list(self.db.execute(stmt).scalars().unique().all())
 
     def find_by_company(
         self, company_id: uuid.UUID, user_id: uuid.UUID
@@ -117,7 +117,7 @@ class EmailRepository:
             .options(joinedload(EmailAddress.sources))
             .order_by(EmailAddress.confidence_score.desc())
         )
-        return list(self.db.execute(stmt).scalars().all())
+        return list(self.db.execute(stmt).scalars().unique().all())
 
     def list_emails(
         self,
