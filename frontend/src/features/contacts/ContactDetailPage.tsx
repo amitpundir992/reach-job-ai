@@ -5,6 +5,8 @@ import { contactService, type ContactUpdateRequest, type ContactSource } from '.
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { formatDateTime } from '../../lib/utils';
+import { EmailList } from '../emails/EmailList';
+import { EmailDiscoveryButton } from '../emails/EmailDiscoveryButton';
 
 export function ContactDetailPage() {
   const { contactId } = useParams<{ contactId: string }>();
@@ -261,6 +263,25 @@ export function ContactDetailPage() {
             Failed to update contact. Please try again.
           </div>
         )}
+      </Card>
+
+      {/* Email Addresses */}
+      <Card className="p-6">
+        <div className="flex justify-between items-center mb-4">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900">Email Addresses</h2>
+            <p className="text-sm text-gray-600 mt-1">
+              Discovered and verified email addresses for this contact
+            </p>
+          </div>
+          <EmailDiscoveryButton 
+            contactId={contactId!}
+          />
+        </div>
+        
+        <EmailList 
+          contactId={contactId}
+        />
       </Card>
 
       {/* Source Evidence */}

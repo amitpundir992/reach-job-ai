@@ -3,11 +3,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 import { companyService } from '../../services/company';
 import { contactService, type ContactResearchRequest } from '../../services/contact';
+import { emailService } from '../../services/email';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { formatDateTime } from '../../lib/utils';
+import { EmailList } from '../emails/EmailList';
+import { EmailDiscoveryButton } from '../emails/EmailDiscoveryButton';
 
-type TabType = 'overview' | 'contacts' | 'sources';
+type TabType = 'overview' | 'contacts' | 'emails' | 'sources';
 
 export function CompanyDetailPage() {
   const { companyId } = useParams<{ companyId: string }>();
@@ -37,6 +40,13 @@ export function CompanyDetailPage() {
       min_relevance: minRelevance,
     }),
     enabled: !!companyId && activeTab === 'contacts',
+  });
+
+  // Fetch company emails
+  const { data: emailsData, isLoading: emailsLoading } = useQuery({
+    queryKey: ['company-emails', companyId],
+    queryFn: () => emailService.listEmails({ company_id: companyId }),
+    enabled: !!companyId && activeTab === 'emails',
   });
 
   // Research contacts mutation
@@ -149,6 +159,21 @@ export function CompanyDetailPage() {
             {contactsData && contactsData.total > 0 && (
               <span className="ml-2 px-2 py-0.5 bg-gray-200 text-gray-700 rounded-full text-xs">
                 {contactsData.total}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab('emails')}
+            className={`py-4 px-1 border-b-2 font-medium text-sm ${
+              activeTab === 'emails'
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            Email Intelligence
+            {emailsData && emailsData.total > 0 && (
+              <span className="ml-2 px-2 py-0.5 bg-gray-200 text-gray-700 rounded-full text-xs">
+                {emailsData.total}
               </span>
             )}
           </button>
@@ -383,6 +408,35 @@ export function CompanyDetailPage() {
                   </Button>
                 </div>
               </div>
+            )}
+          </Card>
+        </div>
+      )}
+
+      {/* Email Intelligence Tab */}
+      {activeTab === 'emails' && (
+        <div className="space-y-6">
+          <Card className="p-6">
+            <div className="flex justify-between items-center mb-6">
+              <div>
+                <h2 className="text-xl font-semibold text-gray-900">Email Intelligence</h2>
+                <p className="text-sm text-gray-600 mt-1">
+                  Discovered and verified email addresses for {company.name}
+                </p>
+              </div>
+              <EmailDiscoveryButton 
+                companyId={companyId!}
+              />
+            </div>
+
+            {emailsLoading ? (
+              <div className="text-center py-12">
+                <div className="text-gray-600">Loading emails...</div>
+              </div>
+            ) : (
+              <EmailList 
+                companyId={companyId}
+              />
             )}
           </Card>
         </div>
