@@ -45,6 +45,9 @@ class User(Base):
     discovery_runs: Mapped[list["DiscoveryRun"]] = relationship(
         "DiscoveryRun", back_populates="user", cascade="all, delete-orphan"
     )
+    resumes: Mapped[list["Resume"]] = relationship(
+        "Resume", back_populates="user", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return f"<User(id={self.id}, email={self.email})>"

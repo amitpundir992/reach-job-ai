@@ -3,6 +3,8 @@
 from app.models.user import RefreshToken, User, UserSettings
 from app.models.company import Company, CompanySource, DiscoveryRun, DiscoveryRunItem
 from app.models.contact import Contact, ContactSource, CompanyContact, ContactResearchRun
+from app.models.email import EmailAddress, EmailSource
+from app.models.resume import Resume
 
 __all__ = [
     "User",
@@ -16,4 +18,7 @@ __all__ = [
     "ContactSource",
     "CompanyContact",
     "ContactResearchRun",
+    "EmailAddress",
+    "EmailSource",
+    "Resume",
 ]
