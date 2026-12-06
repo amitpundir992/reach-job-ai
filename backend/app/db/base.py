@@ -16,3 +16,4 @@ from app.models.contact import CompanyContact, Contact, ContactResearchRun, Cont
 from app.models.email import EmailAddress, EmailSource  # noqa: F401, E402
 from app.models.resume import Resume  # noqa: F401, E402
 from app.models.resume_analysis import ResumeAnalysis  # noqa: F401, E402
+from app.models.email_draft import EmailDraft  # noqa: F401, E402
