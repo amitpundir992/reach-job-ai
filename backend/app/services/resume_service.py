@@ -202,6 +202,6 @@ class ResumeService:
             logger.error(f"Failed to delete resume file from storage: {e}")
             # Continue with database deletion even if file deletion fails
 
-        # Delete resume record
+        # Delete resume record (cascade will delete analysis)
         self.resume_repo.delete(resume)
         logger.info(f"Resume deleted: {resume_id} (user: {user_id})")

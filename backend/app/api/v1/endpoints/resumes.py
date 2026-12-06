@@ -14,6 +14,7 @@ from app.schemas.resume import (
     ResumeResponse,
     ResumeUploadResponse,
 )
+from app.services.resume_analysis_service import ResumeAnalysisService
 from app.services.resume_service import ResumeService
 
 logger = get_logger(__name__)
@@ -83,6 +84,41 @@ async def get_resume(
     service = ResumeService(db)
     resume = service.get_resume(resume_id=resume_id, user_id=current_user.id)
     return ResumeResponse.model_validate(resume)
+
+
+@router.post("/{resume_id}/analyze", status_code=status.HTTP_200_OK)
+async def analyze_resume(
+    resume_id: uuid.UUID,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Analyze a resume using AI to extract structured information.
+    """
+    service = ResumeAnalysisService(db)
+    result = await service.analyze_resume(resume_id=resume_id, user_id=current_user.id)
+    return result
+
+
+@router.get("/{resume_id}/analysis", status_code=status.HTTP_200_OK)
+async def get_resume_analysis(
+    resume_id: uuid.UUID,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Get the analysis for a resume.
+    """
+    service = ResumeAnalysisService(db)
+    result = service.get_analysis(resume_id=resume_id, user_id=current_user.id)
+    
+    if not result:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Resume analysis not found",
+        )
+    
+    return result
 
 
 @router.patch("/{resume_id}/activate", response_model=ResumeActivateResponse)
