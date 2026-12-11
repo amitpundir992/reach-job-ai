@@ -3,6 +3,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_active_user, get_db
@@ -84,6 +85,29 @@ async def get_resume(
     service = ResumeService(db)
     resume = service.get_resume(resume_id=resume_id, user_id=current_user.id)
     return ResumeResponse.model_validate(resume)
+
+
+@router.get("/{resume_id}/download")
+async def download_resume(
+    resume_id: uuid.UUID,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    """
+    Download the original resume file.
+    """
+    service = ResumeService(db)
+    file_content, filename, media_type = await service.download_resume(
+        resume_id=resume_id, user_id=current_user.id
+    )
+    
+    return StreamingResponse(
+        iter([file_content]),
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+        },
+    )
 
 
 @router.post("/{resume_id}/analyze", status_code=status.HTTP_200_OK)
