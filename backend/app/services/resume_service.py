@@ -205,3 +205,47 @@ class ResumeService:
         # Delete resume record (cascade will delete analysis)
         self.resume_repo.delete(resume)
         logger.info(f"Resume deleted: {resume_id} (user: {user_id})")
+
+    async def download_resume(self, resume_id: uuid.UUID, user_id: uuid.UUID) -> tuple[bytes, str, str]:
+        """
+        Download a resume file.
+
+        Args:
+            resume_id: Resume ID
+            user_id: User ID
+
+        Returns:
+            Tuple of (file_content, filename, media_type)
+
+        Raises:
+            HTTPException: If resume not found or file cannot be retrieved
+        """
+        resume = self.get_resume(resume_id, user_id)
+
+        # Retrieve file from storage
+        try:
+            file_content = await self.storage.get_file(resume.storage_key)
+        except FileNotFoundError:
+            logger.error(f"Resume file not found in storage: {resume.storage_key}")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Resume file not found",
+            )
+        except Exception as e:
+            logger.error(f"Failed to retrieve resume file from storage: {e}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to retrieve resume file",
+            )
+
+        # Determine media type
+        media_type_map = {
+            "pdf": "application/pdf",
+            "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "txt": "text/plain",
+        }
+        media_type = media_type_map.get(resume.file_type, "application/octet-stream")
+
+        logger.info(f"Resume downloaded: {resume_id} (user: {user_id})")
+        return file_content, resume.original_filename, media_type
+
