@@ -15,6 +15,7 @@ import { LeadsPage } from './features/leads/LeadsPage';
 import { CampaignsPage } from './features/campaigns/CampaignsPage';
 import { AnalyticsPage } from './features/analytics/AnalyticsPage';
 import { SettingsPage } from './features/settings/SettingsPage';
+import { ResumesPage } from './features/resumes/ResumesPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -53,6 +54,7 @@ function App() {
               <Route path="contacts/:contactId" element={<ContactDetailPage />} />
               <Route path="leads" element={<LeadsPage />} />
               <Route path="campaigns" element={<CampaignsPage />} />
+              <Route path="resumes" element={<ResumesPage />} />
               <Route path="analytics" element={<AnalyticsPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/dashboard" replace />} />

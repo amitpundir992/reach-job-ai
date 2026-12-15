@@ -7,6 +7,7 @@ import {
   Settings,
   TrendingUp,
   UserCircle,
+  FileText,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +23,7 @@ const navItems: NavItem[] = [
   { to: '/contacts', icon: <UserCircle size={20} />, label: 'Contacts' },
   { to: '/leads', icon: <Users size={20} />, label: 'Leads' },
   { to: '/campaigns', icon: <Mail size={20} />, label: 'Campaigns' },
+  { to: '/resumes', icon: <FileText size={20} />, label: 'Resumes' },
   { to: '/analytics', icon: <TrendingUp size={20} />, label: 'Analytics' },
   { to: '/settings', icon: <Settings size={20} />, label: 'Settings' },
 ];
