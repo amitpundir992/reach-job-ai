@@ -10,6 +10,41 @@ export interface ApiError {
   message?: string;
 }
 
+// Resume types
+export interface Resume {
+  id: string;
+  user_id: string;
+  original_filename: string;
+  file_type: 'pdf' | 'docx' | 'txt';
+  file_size: number;
+  extracted_text: string | null;
+  parsing_status: 'pending' | 'success' | 'failed';
+  parsing_error: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ResumeUploadResponse {
+  id: string;
+  parsing_status: string;
+  parsing_error: string | null;
+  message: string;
+}
+
+export interface ResumeListResponse {
+  items: Resume[];
+  total: number;
+  skip: number;
+  limit: number;
+}
+
+export interface ResumeActivateResponse {
+  id: string;
+  is_active: boolean;
+  message: string;
+}
+
 // Email types
 export interface EmailSource {
   id: string;
