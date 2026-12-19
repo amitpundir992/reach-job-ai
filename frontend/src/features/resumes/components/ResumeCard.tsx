@@ -6,6 +6,7 @@ import {
   AlertCircle,
   Loader2,
   Star,
+  Brain,
 } from 'lucide-react';
 import { Resume } from '../../../types';
 import { Button } from '../../../components/ui/Button';
@@ -16,6 +17,7 @@ interface ResumeCardProps {
   onActivate: () => void;
   onDownload: () => void;
   onDelete: () => void;
+  onAnalyze: () => void;
   isActivating: boolean;
   isDeleting: boolean;
 }
@@ -43,6 +45,7 @@ export function ResumeCard({
   onActivate,
   onDownload,
   onDelete,
+  onAnalyze,
   isActivating,
   isDeleting,
 }: ResumeCardProps) {
@@ -116,6 +119,18 @@ export function ResumeCard({
 
       {/* Actions */}
       <div className="flex items-center gap-2 shrink-0">
+        {resume.parsing_status === 'success' && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onAnalyze}
+            disabled={isDeleting}
+          >
+            <Brain className="h-4 w-4 mr-1" />
+            Analyze
+          </Button>
+        )}
+
         {!resume.is_active && resume.parsing_status === 'success' && (
           <Button
             variant="outline"

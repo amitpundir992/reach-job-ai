@@ -6,6 +6,7 @@ interface ResumeListProps {
   onActivate: (resumeId: string) => void;
   onDownload: (resume: Resume) => void;
   onDelete: (resumeId: string) => void;
+  onAnalyze: (resumeId: string) => void;
   isActivating: boolean;
   isDeleting: boolean;
 }
@@ -15,6 +16,7 @@ export function ResumeList({
   onActivate,
   onDownload,
   onDelete,
+  onAnalyze,
   isActivating,
   isDeleting,
 }: ResumeListProps) {
@@ -37,6 +39,7 @@ export function ResumeList({
           onActivate={() => onActivate(resume.id)}
           onDownload={() => onDownload(resume)}
           onDelete={() => onDelete(resume.id)}
+          onAnalyze={() => onAnalyze(resume.id)}
           isActivating={isActivating}
           isDeleting={isDeleting}
         />
