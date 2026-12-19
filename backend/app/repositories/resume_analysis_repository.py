@@ -37,6 +37,7 @@ class ResumeAnalysisRepository:
         education: Dict[str, Any] | None = None,
         analysis_status: str = "pending",
         analysis_error: str | None = None,
+        analyzed_at: Any = None,
     ) -> ResumeAnalysis:
         """Create a new resume analysis."""
         analysis = ResumeAnalysis(
@@ -51,6 +52,7 @@ class ResumeAnalysisRepository:
             education=education,
             analysis_status=analysis_status,
             analysis_error=analysis_error,
+            analyzed_at=analyzed_at,
         )
         self.db.add(analysis)
         self.db.commit()
