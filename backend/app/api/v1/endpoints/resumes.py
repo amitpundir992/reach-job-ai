@@ -15,6 +15,7 @@ from app.schemas.resume import (
     ResumeResponse,
     ResumeUploadResponse,
 )
+from app.schemas.resume_analysis import ResumeAnalysisResponse, ResumeAnalysisUpdateRequest
 from app.services.resume_analysis_service import ResumeAnalysisService
 from app.services.resume_service import ResumeService
 
@@ -110,26 +111,31 @@ async def download_resume(
     )
 
 
-@router.post("/{resume_id}/analyze", status_code=status.HTTP_200_OK)
+@router.post("/{resume_id}/analyze", response_model=ResumeAnalysisResponse)
 async def analyze_resume(
     resume_id: uuid.UUID,
+    force_reanalyze: bool = Query(default=False, description="Force reanalysis even if completed analysis exists"),
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
-):
+) -> ResumeAnalysisResponse:
     """
     Analyze a resume using AI to extract structured information.
+    
+    Returns existing analysis if available unless force_reanalyze is True.
     """
     service = ResumeAnalysisService(db)
-    result = await service.analyze_resume(resume_id=resume_id, user_id=current_user.id)
+    result = await service.analyze_resume(
+        resume_id=resume_id, user_id=current_user.id, force_reanalyze=force_reanalyze
+    )
     return result
 
 
-@router.get("/{resume_id}/analysis", status_code=status.HTTP_200_OK)
+@router.get("/{resume_id}/analysis", response_model=ResumeAnalysisResponse)
 async def get_resume_analysis(
     resume_id: uuid.UUID,
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
-):
+) -> ResumeAnalysisResponse:
     """
     Get the analysis for a resume.
     """
@@ -142,6 +148,27 @@ async def get_resume_analysis(
             detail="Resume analysis not found",
         )
     
+    return result
+
+
+@router.patch("/{resume_id}/analysis", response_model=ResumeAnalysisResponse)
+async def update_resume_analysis(
+    resume_id: uuid.UUID,
+    update_request: ResumeAnalysisUpdateRequest,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+) -> ResumeAnalysisResponse:
+    """
+    Update resume analysis with manual corrections.
+    
+    Allows the user to edit any field extracted by the AI analysis.
+    """
+    service = ResumeAnalysisService(db)
+    result = service.update_analysis(
+        resume_id=resume_id,
+        user_id=current_user.id,
+        update_data=update_request.model_dump(exclude_unset=True),
+    )
     return result
 
 
