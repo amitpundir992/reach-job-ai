@@ -4,13 +4,18 @@ import { resumeService } from '../../services/resume';
 import { Resume } from '../../types';
 import { ResumeUploadArea } from './components/ResumeUploadArea';
 import { ResumeList } from './components/ResumeList';
+import { ResumeAnalysisView } from './components/ResumeAnalysisView';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/Card';
 import { Alert, AlertDescription } from '../../components/ui/alert';
-import { Loader2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
+import { Button } from '../../components/ui/Button';
+import { Loader2, X } from 'lucide-react';
 
 export function ResumesPage() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
+  const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   // Fetch resumes
@@ -71,6 +76,32 @@ export function ResumesPage() {
     },
   });
 
+  // Analysis query (only fetch when a resume is selected)
+  const {
+    data: analysisData,
+    isLoading: isLoadingAnalysis,
+    error: analysisQueryError,
+  } = useQuery({
+    queryKey: ['resume-analysis', selectedResumeId],
+    queryFn: () => resumeService.getAnalysis(selectedResumeId!),
+    enabled: !!selectedResumeId,
+    retry: false,
+  });
+
+  // Analyze mutation
+  const analyzeMutation = useMutation({
+    mutationFn: ({ resumeId, force }: { resumeId: string; force: boolean }) =>
+      resumeService.analyzeResume(resumeId, force),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['resume-analysis', selectedResumeId] });
+      setAnalysisError(null);
+    },
+    onError: (error: any) => {
+      const message = error.response?.data?.detail || 'Failed to analyze resume.';
+      setAnalysisError(message);
+    },
+  });
+
   // Download handler
   const handleDownload = async (resume: Resume) => {
     try {
@@ -102,6 +133,28 @@ export function ResumesPage() {
   const handleDelete = (resumeId: string) => {
     if (window.confirm('Are you sure you want to delete this resume?')) {
       deleteMutation.mutate(resumeId);
+    }
+  };
+
+  const handleAnalyze = (resumeId: string) => {
+    setSelectedResumeId(resumeId);
+    setAnalysisError(null);
+  };
+
+  const handleCloseAnalysis = () => {
+    setSelectedResumeId(null);
+    setAnalysisError(null);
+  };
+
+  const handleReanalyze = () => {
+    if (selectedResumeId) {
+      analyzeMutation.mutate({ resumeId: selectedResumeId, force: true });
+    }
+  };
+
+  const handleStartAnalysis = () => {
+    if (selectedResumeId) {
+      analyzeMutation.mutate({ resumeId: selectedResumeId, force: false });
     }
   };
 
@@ -172,6 +225,7 @@ export function ResumesPage() {
                 onActivate={handleActivate}
                 onDownload={handleDownload}
                 onDelete={handleDelete}
+                onAnalyze={handleAnalyze}
                 isActivating={activateMutation.isPending}
                 isDeleting={deleteMutation.isPending}
               />
@@ -179,6 +233,80 @@ export function ResumesPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Analysis Modal */}
+      <Dialog open={!!selectedResumeId} onOpenChange={handleCloseAnalysis}>
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <div className="flex items-center justify-between">
+              <DialogTitle>Resume Analysis</DialogTitle>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleCloseAnalysis}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          </DialogHeader>
+
+          {isLoadingAnalysis && (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              <span className="ml-2 text-muted-foreground">Loading analysis...</span>
+            </div>
+          )}
+
+          {analysisError && !isLoadingAnalysis && (
+            <Alert variant="destructive">
+              <AlertDescription>{analysisError}</AlertDescription>
+            </Alert>
+          )}
+
+          {analysisQueryError && !isLoadingAnalysis && (
+            <div className="text-center py-12 space-y-4">
+              <p className="text-muted-foreground">
+                No analysis found for this resume.
+              </p>
+              <Button onClick={handleStartAnalysis} disabled={analyzeMutation.isPending}>
+                {analyzeMutation.isPending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Analyzing...
+                  </>
+                ) : (
+                  'Start Analysis'
+                )}
+              </Button>
+            </div>
+          )}
+
+          {analysisData && selectedResumeId && !isLoadingAnalysis && (
+            <div className="space-y-4">
+              <ResumeAnalysisView
+                analysis={analysisData}
+                resumeId={selectedResumeId}
+              />
+              <div className="flex justify-end pt-4 border-t">
+                <Button
+                  onClick={handleReanalyze}
+                  disabled={analyzeMutation.isPending}
+                  variant="outline"
+                >
+                  {analyzeMutation.isPending ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Reanalyzing...
+                    </>
+                  ) : (
+                    'Reanalyze Resume'
+                  )}
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
