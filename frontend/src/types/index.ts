@@ -45,6 +45,63 @@ export interface ResumeActivateResponse {
   message: string;
 }
 
+// Resume Analysis types
+export interface SkillsAnalysis {
+  languages: string[];
+  frameworks: string[];
+  databases: string[];
+  tools: string[];
+  cloud: string[];
+  other: string[];
+}
+
+export interface WorkExperience {
+  title: string;
+  company: string;
+  duration: string | null;
+  responsibilities: string[];
+}
+
+export interface ProjectExperience {
+  name: string;
+  description: string;
+  technologies: string[];
+  outcomes: string | null;
+}
+
+export interface Education {
+  degree: string;
+  institution: string;
+  year: string | null;
+}
+
+export interface ResumeAnalysis {
+  id: string;
+  resume_id: string;
+  full_name: string | null;
+  professional_headline: string | null;
+  professional_summary: string | null;
+  skills: SkillsAnalysis;
+  experience: WorkExperience[];
+  projects: ProjectExperience[];
+  education: Education[];
+  analysis_status: 'pending' | 'completed' | 'failed';
+  analysis_error: string | null;
+  analyzed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ResumeAnalysisUpdateRequest {
+  full_name?: string | null;
+  professional_headline?: string | null;
+  professional_summary?: string | null;
+  skills?: Record<string, string[]>;
+  experience?: Array<Record<string, any>>;
+  projects?: Array<Record<string, any>>;
+  education?: Array<Record<string, any>>;
+}
+
 // Email types
 export interface EmailSource {
   id: string;

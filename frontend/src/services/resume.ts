@@ -4,6 +4,8 @@ import {
   ResumeUploadResponse,
   ResumeListResponse,
   ResumeActivateResponse,
+  ResumeAnalysis,
+  ResumeAnalysisUpdateRequest,
 } from '../types';
 
 class ResumeService {
@@ -73,6 +75,47 @@ class ResumeService {
    */
   async deleteResume(resumeId: string): Promise<void> {
     await apiClient.delete(`/api/v1/resumes/${resumeId}`);
+  }
+
+  /**
+   * Analyze a resume using AI
+   */
+  async analyzeResume(resumeId: string, forceReanalyze: boolean = false): Promise<ResumeAnalysis> {
+    const response = await apiClient.post<ResumeAnalysis>(
+      `/api/v1/resumes/${resumeId}/analyze`,
+      null,
+      {
+        params: { force_reanalyze: forceReanalyze },
+      }
+    );
+
+    return response.data;
+  }
+
+  /**
+   * Get resume analysis
+   */
+  async getAnalysis(resumeId: string): Promise<ResumeAnalysis> {
+    const response = await apiClient.get<ResumeAnalysis>(
+      `/api/v1/resumes/${resumeId}/analysis`
+    );
+
+    return response.data;
+  }
+
+  /**
+   * Update resume analysis with manual corrections
+   */
+  async updateAnalysis(
+    resumeId: string,
+    updates: ResumeAnalysisUpdateRequest
+  ): Promise<ResumeAnalysis> {
+    const response = await apiClient.patch<ResumeAnalysis>(
+      `/api/v1/resumes/${resumeId}/analysis`,
+      updates
+    );
+
+    return response.data;
   }
 }
 
