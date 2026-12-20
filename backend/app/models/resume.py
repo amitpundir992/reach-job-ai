@@ -62,6 +62,9 @@ class Resume(Base):
     analysis: Mapped["ResumeAnalysis"] = relationship(
         "ResumeAnalysis", back_populates="resume", uselist=False, cascade="all, delete-orphan"
     )
+    job_matches: Mapped[list["JobMatch"]] = relationship(
+        "JobMatch", back_populates="resume", cascade="all, delete-orphan"
+    )
 
     # Indexes
     __table_args__ = (sa.Index("ix_resumes_user_active", "user_id", "is_active"),)

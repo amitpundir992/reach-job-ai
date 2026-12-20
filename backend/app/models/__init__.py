@@ -5,6 +5,7 @@ from app.models.company import Company, CompanySource, DiscoveryRun, DiscoveryRu
 from app.models.contact import Contact, ContactSource, CompanyContact, ContactResearchRun
 from app.models.email import EmailAddress, EmailSource
 from app.models.resume import Resume
+from app.models.job_match import JobMatch
 
 __all__ = [
     "User",
@@ -21,4 +22,5 @@ __all__ = [
     "EmailAddress",
     "EmailSource",
     "Resume",
+    "JobMatch",
 ]
