@@ -7,7 +7,9 @@ import {
   Loader2,
   Star,
   Brain,
+  Target,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Resume } from '../../../types';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/badge';
@@ -49,6 +51,7 @@ export function ResumeCard({
   isActivating,
   isDeleting,
 }: ResumeCardProps) {
+  const navigate = useNavigate();
   const fileIcon = fileTypeIcons[resume.file_type] || '📄';
   const fileColor = fileTypeColors[resume.file_type] || 'text-gray-600';
 
@@ -78,6 +81,10 @@ export function ResumeCard({
       default:
         return null;
     }
+  };
+
+  const handleMatchJob = () => {
+    navigate(`/job-matching?resumeId=${resume.id}`);
   };
 
   return (
@@ -120,15 +127,27 @@ export function ResumeCard({
       {/* Actions */}
       <div className="flex items-center gap-2 shrink-0">
         {resume.parsing_status === 'success' && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onAnalyze}
-            disabled={isDeleting}
-          >
-            <Brain className="h-4 w-4 mr-1" />
-            Analyze
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onAnalyze}
+              disabled={isDeleting}
+            >
+              <Brain className="h-4 w-4 mr-1" />
+              Analyze
+            </Button>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleMatchJob}
+              disabled={isDeleting}
+            >
+              <Target className="h-4 w-4 mr-1" />
+              Match Job
+            </Button>
+          </>
         )}
 
         {!resume.is_active && resume.parsing_status === 'success' && (
