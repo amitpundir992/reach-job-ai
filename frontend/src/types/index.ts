@@ -102,6 +102,47 @@ export interface ResumeAnalysisUpdateRequest {
   education?: Array<Record<string, any>>;
 }
 
+// Job Matching types
+export interface JobMatchRequest {
+  job_title: string;
+  company_name?: string | null;
+  job_description: string;
+}
+
+export interface JobMatch {
+  id: string;
+  resume_id: string;
+  user_id: string;
+  job_title: string;
+  company_name: string | null;
+  job_description: string;
+  required_skills: Record<string, string[]> | null;
+  preferred_skills: Record<string, string[]> | null;
+  required_experience_years: number | null;
+  required_education: string | null;
+  matched_required_skills: Record<string, string[]> | null;
+  matched_preferred_skills: Record<string, string[]> | null;
+  missing_required_skills: Record<string, string[]> | null;
+  missing_preferred_skills: Record<string, string[]> | null;
+  experience_match_analysis: string | null;
+  education_match_analysis: string | null;
+  required_skills_score: number;
+  preferred_skills_score: number;
+  experience_score: number;
+  education_score: number;
+  overall_match_score: number;
+  recommendations: string | null;
+  strengths: string[] | null;
+  gaps: string[] | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface JobMatchListResponse {
+  items: JobMatch[];
+  total: number;
+}
+
 // Email types
 export interface EmailSource {
   id: string;
@@ -152,4 +193,3 @@ export interface EmailUpdateRequest {
   verification_status?: string;
   is_primary?: boolean;
 }
-
