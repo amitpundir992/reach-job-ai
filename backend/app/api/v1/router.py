@@ -12,6 +12,7 @@ from app.api.v1.endpoints import (
     health,
     job_matches,
     resumes,
+    resume_optimizations,
 )
 
 api_router = APIRouter()
@@ -26,3 +27,6 @@ api_router.include_router(contact_research.router, prefix="/contact-research", t
 api_router.include_router(emails.router, prefix="/emails", tags=["emails"])
 api_router.include_router(resumes.router, prefix="/resumes", tags=["resumes"])
 api_router.include_router(job_matches.router, prefix="/job-matches", tags=["job-matches"])
+api_router.include_router(
+    resume_optimizations.router, prefix="/resume-optimizations", tags=["resume-optimizations"]
+)
